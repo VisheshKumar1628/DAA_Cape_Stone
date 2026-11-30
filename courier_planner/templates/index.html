@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Courier Route and Packing Planner</title>
+<link rel="stylesheet" href="{{url_for('static',filename='style.css')}}">
+</head>
+<body>
+<div class="container">
+<h1>Courier Route and Packing Planner</h1>
+<p class="subtitle">Capstone Prototype: Merge Sort, 0/1 Knapsack DP, Dijkstra and Nearest-Neighbor TSP</p>
+{%if error_msg%}
+<div class="alert">{{error_msg}}</div>
+{%endif%}
+<form method="POST" class="card">
+<h2>Input Configuration</h2>
+<div class="grid-2">
+<div>
+<label for="depot">Start Depot</label>
+<input type="text" id="depot" name="depot" value="{{depot}}" required>
+</div>
+<div>
+<label for="capacity">Van Capacity (kg)</label>
+<input type="number" id="capacity" name="capacity" value="{{capacity}}" min="1" required>
+</div>
+</div>
+<div class="grid-2">
+<div>
+<label for="parcels">Parcels (id,dest,priority,deadline,weight,value)</label>
+<textarea id="parcels" name="parcels" rows="6" required>{{parcel_input}}</textarea>
+</div>
+<div>
+<label for="edges">Delivery Graph Edges (nodeA,nodeB,distance)</label>
+<textarea id="edges" name="edges" rows="6" required>{{edge_input}}</textarea>
+</div>
+</div>
+<button type="submit" class="btn">Plan Route and Packing</button>
+</form>
+
+<div class="card">
+<h2>Phase 1 and 2: Sorted Parcels (Merge Sort)</h2>
+<table>
+<thead>
+<tr><th>ID</th><th>Destination</th><th>Priority</th><th>Deadline</th><th>Weight</th><th>Value</th></tr>
+</thead>
+<tbody>
+{%for p in sorted_parcels%}
+<tr><td>{{p.id}}</td><td>{{p.dest}}</td><td>{{p.priority}}</td><td>{{p.deadline}}</td><td>{{p.weight}}</td><td>{{p.value}}</td></tr>
+{%endfor%}
+</tbody>
+</table>
+</div>
+
+<div class="card">
+<h2>Phase 2: Optimized Packing Plan (0/1 Knapsack DP)</h2>
+<p class="summary">Selected Parcels: <strong>{{selected_parcels|length}}</strong> | Used Weight: <strong>{{used_weight}} / {{capacity}} kg</strong> | Total Value: <strong>{{max_value}}</strong></p>
+<table>
+<thead>
+<tr><th>ID</th><th>Destination</th><th>Priority</th><th>Weight</th><th>Value</th></tr>
+</thead>
+<tbody>
+{%for p in selected_parcels%}
+<tr><td>{{p.id}}</td><td>{{p.dest}}</td><td>{{p.priority}}</td><td>{{p.weight}}</td><td>{{p.value}}</td></tr>
+{%endfor%}
+</tbody>
+</table>
+</div>
+
+<div class="card">
+<h2>Phase 3: Delivery Route (Dijkstra + Nearest-Neighbor TSP)</h2>
+<p class="summary">Route Sequence: <strong>{{route|join(' -> ')}}</strong> | Total Distance: <strong>{{total_distance}}</strong></p>
+<table>
+<thead>
+<tr><th>From</th><th>To</th><th>Distance</th><th>Shortest Path</th></tr>
+</thead>
+<tbody>
+{%for leg in legs%}
+<tr><td>{{leg.from}}</td><td>{{leg.to}}</td><td>{{leg.distance}}</td><td>{{leg.path}}</td></tr>
+{%endfor%}
+</tbody>
+</table>
+</div>
+
+<div class="card">
+<h2>Phase 4: Runtime and Scalability</h2>
+<p class="summary">Current Run: Sort <strong>{{timings.sort_ms}} ms</strong> | Knapsack <strong>{{timings.knapsack_ms}} ms</strong> | Route <strong>{{timings.route_ms}} ms</strong> | Total <strong>{{timings.total_ms}} ms</strong></p>
+<table>
+<thead>
+<tr><th>Dataset Size</th><th>Merge Sort (ms)</th><th>Knapsack DP (ms)</th><th>Route TSP+Dijkstra (ms)</th><th>Total (ms)</th></tr>
+</thead>
+<tbody>
+{%for b in benchmarks%}
+<tr><td>{{b.size}}</td><td>{{b.sort_ms}}</td><td>{{b.knapsack_ms}}</td><td>{{b.route_ms}}</td><td>{{b.total_ms}}</td></tr>
+{%endfor%}
+</tbody>
+</table>
+</div>
+</div>
+</body>
+</html>
